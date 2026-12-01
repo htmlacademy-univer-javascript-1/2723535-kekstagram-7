@@ -562,9 +562,9 @@ main {
 .effect-level__slider {
   position: absolute;
   top: 0;
-  right: 14px;
+  right: 20px;
   bottom: 0;
-  left: 14px;
+  left: 20px;
 
   height: auto;
 
