@@ -4,6 +4,8 @@ const MESSAGE_BUTTON_SELECTOR = '.success__button, .error__button';
 let activeMessage = null;
 let removeMessageListeners = () => {};
 
+const isMessageOpened = () => activeMessage !== null;
+
 const closeMessage = () => {
   if (!activeMessage) {
     return;
@@ -47,13 +49,15 @@ const showMessage = (templateId, texts = {}) => {
     button.textContent = texts.button;
   }
 
-  button.addEventListener('click', () => {
+  const onMessageButtonClick = () => {
     closeMessage();
 
     if (typeof texts.onButtonClick === 'function') {
       texts.onButtonClick();
     }
-  });
+  };
+
+  button.addEventListener('click', onMessageButtonClick);
 
   activeMessage = message;
   document.body.append(message);
@@ -62,6 +66,7 @@ const showMessage = (templateId, texts = {}) => {
   document.addEventListener('click', onDocumentClick);
 
   removeMessageListeners = () => {
+    button.removeEventListener('click', onMessageButtonClick);
     document.removeEventListener('keydown', onDocumentKeydown);
     document.removeEventListener('click', onDocumentClick);
   };
@@ -81,4 +86,4 @@ const showLoadErrorMessage = () => {
   picturesContainer.append(message);
 };
 
-export { showSuccessMessage, showErrorMessage, showLoadErrorMessage };
+export { showSuccessMessage, showErrorMessage, showLoadErrorMessage, isMessageOpened };
