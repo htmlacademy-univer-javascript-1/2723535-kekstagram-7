@@ -1,9 +1,12 @@
 import { resetImageEditor } from './image-editor.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadInput = document.querySelector('.img-upload__input');
 const uploadCancel = document.querySelector('.img-upload__cancel');
+const submitButton = document.querySelector('.img-upload__submit');
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const descriptionField = uploadForm.querySelector('.text__description');
 
@@ -79,6 +82,8 @@ const closeUploadForm = () => {
 
 const isUploadFormOpened = () => !uploadOverlay.classList.contains('hidden');
 
+const isMessageOpened = () => Boolean(document.querySelector('.success, .error'));
+
 const onUploadInputChange = () => {
   openUploadForm();
 };
@@ -89,7 +94,7 @@ const onUploadCancelClick = (evt) => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape' && isUploadFormOpened()) {
+  if (evt.key === 'Escape' && isUploadFormOpened() && !isMessageOpened()) {
     closeUploadForm();
   }
 };
@@ -101,9 +106,25 @@ const onTextFieldKeydown = (evt) => {
 };
 
 const onUploadFormSubmit = (evt) => {
+  evt.preventDefault();
+
   if (!pristine.validate(validatedFields)) {
-    evt.preventDefault();
+    return;
   }
+
+  submitButton.disabled = true;
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeUploadForm();
+      showSuccessMessage();
+    })
+    .catch(() => {
+      showErrorMessage();
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 };
 
 const onHashtagsInput = () => {
