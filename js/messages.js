@@ -71,11 +71,14 @@ const showSuccessMessage = () => showMessage('success');
 
 const showErrorMessage = () => showMessage('error');
 
-const showLoadErrorMessage = () =>
-  showMessage('error', {
-    title: 'Не удалось загрузить фотографии',
-    button: 'Попробовать снова',
-    onButtonClick: () => window.location.reload(),
-  });
+const showLoadErrorMessage = () => {
+  const picturesContainer = document.querySelector('.pictures');
+  const message = document.createElement('p');
+
+  message.classList.add('data-error');
+  message.textContent = 'Не удалось загрузить изображения. Попробуйте обновить страницу';
+
+  picturesContainer.append(message);
+};
 
 export { showSuccessMessage, showErrorMessage, showLoadErrorMessage };

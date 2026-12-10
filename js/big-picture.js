@@ -3,6 +3,8 @@ const bigPictureImage = bigPicture.querySelector('.big-picture__img  img');
 const likesCount = bigPicture.querySelector('.likes-count');
 const socialCaption = bigPicture.querySelector('.social__caption');
 const commentsCountBlock = bigPicture.querySelector('.social__comment-count');
+const shownCommentsCountField = bigPicture.querySelector('.social__comment-shown-count');
+const totalCommentsCountField = bigPicture.querySelector('.social__comment-total-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const cancelButton = bigPicture.querySelector('#picture-cancel');
@@ -33,15 +35,8 @@ const createComment = ({ avatar, message, name }) => {
 };
 
 const renderCommentsCount = () => {
-  const counter = document.createElement('span');
-  counter.classList.add('comments-count');
-  counter.textContent = comments.length;
-
-  commentsCountBlock.replaceChildren(
-    `${shownCommentsCount} из `,
-    counter,
-    ' комментариев'
-  );
+  shownCommentsCountField.textContent = shownCommentsCount;
+  totalCommentsCountField.textContent = comments.length;
 };
 
 const renderCommentsPortion = () => {
