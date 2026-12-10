@@ -1,6 +1,7 @@
 import { resetImageEditor } from './image-editor.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
+import { setPreview, resetPreview } from './upload-preview.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -78,6 +79,7 @@ const closeUploadForm = () => {
   uploadInput.value = '';
   pristine.reset();
   resetImageEditor();
+  resetPreview();
 };
 
 const isUploadFormOpened = () => !uploadOverlay.classList.contains('hidden');
@@ -85,6 +87,12 @@ const isUploadFormOpened = () => !uploadOverlay.classList.contains('hidden');
 const isMessageOpened = () => Boolean(document.querySelector('.success, .error'));
 
 const onUploadInputChange = () => {
+  const [file] = uploadInput.files;
+
+  if (file) {
+    setPreview(file);
+  }
+
   openUploadForm();
 };
 
