@@ -27,6 +27,7 @@ const renderPictures = (photos) => {
     picturesFragment.append(createPicture(photo));
   });
 
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
   picturesContainer.append(picturesFragment);
 };
 
