@@ -8,16 +8,19 @@ const checkResponse = (response) => {
   return response;
 };
 
-const getData = () =>
-  fetch(`${SERVER_URL}/data`)
-    .then(checkResponse)
-    .then((response) => response.json());
+const getData = async () => {
+  const response = await fetch(`${SERVER_URL}/data`);
 
-const sendData = (body) =>
-  fetch(SERVER_URL, {
+  return (await checkResponse(response)).json();
+};
+
+const sendData = async (body) => {
+  const response = await fetch(`${SERVER_URL}/`, {
     method: 'POST',
     body,
-  })
-    .then(checkResponse);
+  });
+
+  return checkResponse(response);
+};
 
 export { getData, sendData };

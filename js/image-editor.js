@@ -1,13 +1,3 @@
-const uploadPreview = document.querySelector('.img-upload__preview');
-const previewImage = uploadPreview.querySelector('img');
-const scaleValue = document.querySelector('.scale__control--value');
-const scaleSmaller = document.querySelector('.scale__control--smaller');
-const scaleBigger = document.querySelector('.scale__control--bigger');
-const effectsList = document.querySelector('.img-upload__effects');
-const effectLevel = document.querySelector('.img-upload__effect-level');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const sliderElement = document.querySelector('.effect-level__slider');
-
 const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
@@ -15,9 +5,6 @@ const DEFAULT_SCALE = 100;
 
 const EFFECTS = {
   none: {
-    min: 0,
-    max: 100,
-    step: 1,
     filter: () => '',
   },
   chrome: {
@@ -52,6 +39,16 @@ const EFFECTS = {
   },
 };
 
+const uploadPreview = document.querySelector('.img-upload__preview');
+const previewImage = uploadPreview.querySelector('img');
+const scaleValue = document.querySelector('.scale__control--value');
+const scaleSmaller = document.querySelector('.scale__control--smaller');
+const scaleBigger = document.querySelector('.scale__control--bigger');
+const effectsList = document.querySelector('.img-upload__effects');
+const effectLevel = document.querySelector('.img-upload__effect-level');
+const effectLevelValue = document.querySelector('.effect-level__value');
+const sliderElement = document.querySelector('.effect-level__slider');
+
 let currentEffect = 'none';
 let slider = null;
 
@@ -61,7 +58,7 @@ const setScale = (value) => {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
 
   scaleValue.value = `${scale}%`;
-  previewImage.style.transform = `scale(${scale / 100})`;
+  previewImage.style.transform = `scale(${scale / MAX_SCALE})`;
 };
 
 const onScaleSmallerClick = () => {
@@ -123,8 +120,7 @@ const resetImageEditor = () => {
   scaleValue.value = `${DEFAULT_SCALE}%`;
   previewImage.style.transform = '';
 
-  const originalEffect = effectsList.querySelector('#effect-none');
-  originalEffect.checked = true;
+  effectsList.querySelector('#effect-none').checked = true;
   setEffect('none');
 };
 

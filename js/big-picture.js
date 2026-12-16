@@ -1,13 +1,15 @@
+const AVATAR_SIZE = 35;
+const COMMENTS_PORTION = 5;
+
 const bigPicture = document.querySelector('.big-picture');
-const bigPictureImage = bigPicture.querySelector('.big-picture__img  img');
+const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
 const likesCount = bigPicture.querySelector('.likes-count');
 const socialCaption = bigPicture.querySelector('.social__caption');
-const commentsCountBlock = bigPicture.querySelector('.social__comment-count');
+const shownCommentsCountField = bigPicture.querySelector('.social__comment-shown-count');
+const totalCommentsCountField = bigPicture.querySelector('.social__comment-total-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const cancelButton = bigPicture.querySelector('#picture-cancel');
-
-const COMMENTS_PORTION = 5;
 
 let comments = [];
 let shownCommentsCount = 0;
@@ -20,8 +22,8 @@ const createComment = ({ avatar, message, name }) => {
   image.classList.add('social__picture');
   image.src = avatar;
   image.alt = name;
-  image.width = 35;
-  image.height = 35;
+  image.width = AVATAR_SIZE;
+  image.height = AVATAR_SIZE;
 
   const text = document.createElement('p');
   text.classList.add('social__text');
@@ -33,25 +35,18 @@ const createComment = ({ avatar, message, name }) => {
 };
 
 const renderCommentsCount = () => {
-  const counter = document.createElement('span');
-  counter.classList.add('comments-count');
-  counter.textContent = comments.length;
-
-  commentsCountBlock.replaceChildren(
-    `${shownCommentsCount} из `,
-    counter,
-    ' комментариев'
-  );
+  shownCommentsCountField.textContent = shownCommentsCount;
+  totalCommentsCountField.textContent = comments.length;
 };
 
 const renderCommentsPortion = () => {
-  const portion = comments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PORTION);
+  const commentsPortion = comments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PORTION);
   const fragment = document.createDocumentFragment();
 
-  portion.forEach((comment) => fragment.append(createComment(comment)));
+  commentsPortion.forEach((comment) => fragment.append(createComment(comment)));
 
   socialComments.append(fragment);
-  shownCommentsCount += portion.length;
+  shownCommentsCount += commentsPortion.length;
 
   renderCommentsCount();
   commentsLoader.classList.toggle('hidden', shownCommentsCount >= comments.length);
@@ -79,8 +74,6 @@ const renderBigPicture = (photo) => {
 
   socialComments.replaceChildren();
   renderCommentsPortion();
-
-  commentsCountBlock.classList.remove('hidden');
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');

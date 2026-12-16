@@ -1,7 +1,12 @@
 import { resetImageEditor } from './image-editor.js';
 import { sendData } from './api.js';
-import { showSuccessMessage, showErrorMessage } from './messages.js';
+import { showSuccessMessage, showErrorMessage, isMessageOpened } from './messages.js';
 import { setPreview, resetPreview } from './upload-preview.js';
+
+const MAX_HASHTAGS_COUNT = 5;
+const MAX_HASHTAG_LENGTH = 20;
+const MAX_DESCRIPTION_LENGTH = 140;
+const HASHTAG_PATTERN = /^#[a-zа-яё0-9]+$/i;
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -10,11 +15,6 @@ const uploadCancel = document.querySelector('.img-upload__cancel');
 const submitButton = document.querySelector('.img-upload__submit');
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const descriptionField = uploadForm.querySelector('.text__description');
-
-const MAX_HASHTAGS_COUNT = 5;
-const MAX_HASHTAG_LENGTH = 20;
-const MAX_DESCRIPTION_LENGTH = 140;
-const HASHTAG_PATTERN = /^#[a-zа-яё0-9]+$/i;
 
 const getHashtags = (value) => value.trim().split(/\s+/).filter((hashtag) => hashtag.length > 0);
 
@@ -51,7 +51,7 @@ pristine.addValidator(
 pristine.addValidator(
   hashtagsField,
   isHashtagsCountValid,
-  'Нельзя указать больше пяти хэш-тегов',
+  'Можно указать не больше пяти хэш-тегов',
 );
 
 pristine.addValidator(
@@ -65,6 +65,8 @@ pristine.addValidator(
   isDescriptionValid,
   'Комментарий не может быть длиннее 140 символов',
 );
+
+const isUploadFormOpened = () => !uploadOverlay.classList.contains('hidden');
 
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
@@ -81,10 +83,6 @@ const closeUploadForm = () => {
   resetImageEditor();
   resetPreview();
 };
-
-const isUploadFormOpened = () => !uploadOverlay.classList.contains('hidden');
-
-const isMessageOpened = () => Boolean(document.querySelector('.success, .error'));
 
 const onUploadInputChange = () => {
   const [file] = uploadInput.files;
@@ -113,7 +111,7 @@ const onTextFieldKeydown = (evt) => {
   }
 };
 
-const onUploadFormSubmit = (evt) => {
+const onUploadFormSubmit = async (evt) => {
   evt.preventDefault();
 
   if (!pristine.validate(validatedFields)) {
@@ -122,17 +120,15 @@ const onUploadFormSubmit = (evt) => {
 
   submitButton.disabled = true;
 
-  sendData(new FormData(uploadForm))
-    .then(() => {
-      closeUploadForm();
-      showSuccessMessage();
-    })
-    .catch(() => {
-      showErrorMessage();
-    })
-    .finally(() => {
-      submitButton.disabled = false;
-    });
+  try {
+    await sendData(new FormData(uploadForm));
+    closeUploadForm();
+    showSuccessMessage();
+  } catch (error) {
+    showErrorMessage();
+  } finally {
+    submitButton.disabled = false;
+  }
 };
 
 const onHashtagsInput = () => {
