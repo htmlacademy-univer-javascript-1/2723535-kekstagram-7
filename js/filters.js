@@ -8,6 +8,8 @@ const ACTIVE_FILTER_CLASS = 'img-filters__button--active';
 const filters = document.querySelector('.img-filters');
 const filtersForm = filters.querySelector('.img-filters__form');
 
+let photos = [];
+
 const shuffle = (items) => {
   const result = [...items];
 
@@ -19,7 +21,7 @@ const shuffle = (items) => {
   return result;
 };
 
-const getFilteredPhotos = (photos, filterId) => {
+const getFilteredPhotos = (filterId) => {
   if (filterId === 'filter-random') {
     return shuffle(photos).slice(0, RANDOM_PHOTOS_COUNT);
   }
@@ -31,31 +33,34 @@ const getFilteredPhotos = (photos, filterId) => {
   return [...photos];
 };
 
-const initFilters = (photos) => {
-  filters.classList.remove('img-filters--inactive');
+const updatePictures = debounce((filterId) => {
+  renderPictures(getFilteredPhotos(filterId));
+}, FILTER_DEBOUNCE_DELAY);
 
-  const updatePictures = debounce((filterId) => {
-    renderPictures(getFilteredPhotos(photos, filterId));
-  }, FILTER_DEBOUNCE_DELAY);
+const onFiltersFormClick = (evt) => {
+  const button = evt.target.closest('.img-filters__button');
 
-  const onFiltersFormClick = (evt) => {
-    const button = evt.target.closest('.img-filters__button');
+  if (!button) {
+    return;
+  }
 
-    if (!button) {
-      return;
-    }
+  const activeButton = filtersForm.querySelector(`.${ACTIVE_FILTER_CLASS}`);
 
-    const activeButton = filtersForm.querySelector(`.${ACTIVE_FILTER_CLASS}`);
+  if (activeButton) {
+    activeButton.classList.remove(ACTIVE_FILTER_CLASS);
+  }
 
-    if (activeButton) {
-      activeButton.classList.remove(ACTIVE_FILTER_CLASS);
-    }
+  button.classList.add(ACTIVE_FILTER_CLASS);
+  updatePictures(button.id);
+};
 
-    button.classList.add(ACTIVE_FILTER_CLASS);
-    updatePictures(button.id);
-  };
-
+const initFilters = () => {
   filtersForm.addEventListener('click', onFiltersFormClick);
 };
 
-export { initFilters };
+const activateFilters = (loadedPhotos) => {
+  photos = loadedPhotos;
+  filters.classList.remove('img-filters--inactive');
+};
+
+export { initFilters, activateFilters };
