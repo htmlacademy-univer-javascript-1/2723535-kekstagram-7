@@ -39,15 +39,16 @@ const EFFECTS = {
   },
 };
 
-const uploadPreview = document.querySelector('.img-upload__preview');
+const uploadForm = document.querySelector('.img-upload__form');
+const uploadPreview = uploadForm.querySelector('.img-upload__preview');
 const previewImage = uploadPreview.querySelector('img');
-const scaleValue = document.querySelector('.scale__control--value');
-const scaleSmaller = document.querySelector('.scale__control--smaller');
-const scaleBigger = document.querySelector('.scale__control--bigger');
-const effectsList = document.querySelector('.img-upload__effects');
-const effectLevel = document.querySelector('.img-upload__effect-level');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const sliderElement = document.querySelector('.effect-level__slider');
+const scaleValue = uploadForm.querySelector('.scale__control--value');
+const scaleSmaller = uploadForm.querySelector('.scale__control--smaller');
+const scaleBigger = uploadForm.querySelector('.scale__control--bigger');
+const effectsList = uploadForm.querySelector('.img-upload__effects');
+const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
+const effectLevelValue = uploadForm.querySelector('.effect-level__value');
+const sliderElement = uploadForm.querySelector('.effect-level__slider');
 
 let currentEffect = 'none';
 let slider = null;
@@ -105,9 +106,12 @@ const setEffect = (name) => {
   });
 
   slider = sliderElement;
-  slider.noUiSlider.on('update', () => {
+
+  const onSliderUpdate = () => {
     updateEffectLevel(Number(slider.noUiSlider.get()));
-  });
+  };
+
+  slider.noUiSlider.on('update', onSliderUpdate);
 };
 
 const onEffectsChange = (evt) => {

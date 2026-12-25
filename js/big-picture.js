@@ -1,3 +1,5 @@
+import { isEscapeKey } from './keyboard.js';
+
 const AVATAR_SIZE = 35;
 const COMMENTS_PORTION = 5;
 
@@ -58,7 +60,7 @@ const closeBigPicture = () => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape' && !bigPicture.classList.contains('hidden')) {
+  if (isEscapeKey(evt) && !bigPicture.classList.contains('hidden')) {
     closeBigPicture();
   }
 };
@@ -79,8 +81,11 @@ const renderBigPicture = (photo) => {
   document.body.classList.add('modal-open');
 };
 
-cancelButton.addEventListener('click', closeBigPicture);
-commentsLoader.addEventListener('click', renderCommentsPortion);
+const onCancelButtonClick = () => closeBigPicture();
+const onCommentsLoaderClick = () => renderCommentsPortion();
+
+cancelButton.addEventListener('click', onCancelButtonClick);
+commentsLoader.addEventListener('click', onCommentsLoaderClick);
 document.addEventListener('keydown', onDocumentKeydown);
 
 export { renderBigPicture };

@@ -1,3 +1,4 @@
+import { isEscapeKey } from './keyboard.js';
 import { resetImageEditor } from './image-editor.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage, isMessageOpened } from './messages.js';
@@ -9,10 +10,10 @@ const MAX_DESCRIPTION_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]+$/i;
 
 const uploadForm = document.querySelector('.img-upload__form');
-const uploadOverlay = document.querySelector('.img-upload__overlay');
-const uploadInput = document.querySelector('.img-upload__input');
-const uploadCancel = document.querySelector('.img-upload__cancel');
-const submitButton = document.querySelector('.img-upload__submit');
+const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
+const uploadInput = uploadForm.querySelector('.img-upload__input');
+const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const descriptionField = uploadForm.querySelector('.text__description');
 
@@ -100,13 +101,13 @@ const onUploadCancelClick = (evt) => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape' && isUploadFormOpened() && !isMessageOpened()) {
+  if (isEscapeKey(evt) && isUploadFormOpened() && !isMessageOpened()) {
     closeUploadForm();
   }
 };
 
-const onTextFieldKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+const onUploadFormKeydown = (evt) => {
+  if (isEscapeKey(evt) && (evt.target === hashtagsField || evt.target === descriptionField)) {
     evt.stopPropagation();
   }
 };
@@ -143,8 +144,7 @@ const initUploadForm = () => {
   uploadInput.addEventListener('change', onUploadInputChange);
   uploadCancel.addEventListener('click', onUploadCancelClick);
   document.addEventListener('keydown', onDocumentKeydown);
-  hashtagsField.addEventListener('keydown', onTextFieldKeydown);
-  descriptionField.addEventListener('keydown', onTextFieldKeydown);
+  uploadForm.addEventListener('keydown', onUploadFormKeydown);
   hashtagsField.addEventListener('input', onHashtagsInput);
   descriptionField.addEventListener('input', onDescriptionInput);
   uploadForm.addEventListener('submit', onUploadFormSubmit);

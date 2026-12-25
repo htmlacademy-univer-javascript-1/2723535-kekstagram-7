@@ -1,3 +1,5 @@
+import { isEscapeKey } from './keyboard.js';
+
 const MESSAGE_SELECTOR = '.success__inner, .error__inner';
 const MESSAGE_BUTTON_SELECTOR = '.success__button, .error__button';
 
@@ -17,7 +19,7 @@ const closeMessage = () => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeMessage();
   }
@@ -29,7 +31,7 @@ const onDocumentClick = (evt) => {
   }
 };
 
-const showMessage = (templateId, texts = {}) => {
+const showMessage = (templateId) => {
   closeMessage();
 
   const template = document.querySelector(`#${templateId}`);
@@ -41,20 +43,8 @@ const showMessage = (templateId, texts = {}) => {
   const message = template.content.firstElementChild.cloneNode(true);
   const button = message.querySelector(MESSAGE_BUTTON_SELECTOR);
 
-  if (texts.title) {
-    message.querySelector('h2').textContent = texts.title;
-  }
-
-  if (texts.button) {
-    button.textContent = texts.button;
-  }
-
   const onMessageButtonClick = () => {
     closeMessage();
-
-    if (typeof texts.onButtonClick === 'function') {
-      texts.onButtonClick();
-    }
   };
 
   button.addEventListener('click', onMessageButtonClick);

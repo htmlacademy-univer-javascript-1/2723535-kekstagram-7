@@ -1,7 +1,8 @@
 const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 
-const previewImage = document.querySelector('.img-upload__preview img');
-const effectsPreviews = document.querySelectorAll('.effects__preview');
+const uploadForm = document.querySelector('.img-upload__form');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectsPreviews = uploadForm.querySelectorAll('.effects__preview');
 
 let previewUrl = null;
 
